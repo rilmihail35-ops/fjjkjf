@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АртОчаг — цифровая арт-платформа</title>
+  <!-- Подключаем шрифт Marck Script -->
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Базовые сбросы ===== */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-header: #D9D9D9;
+      --text-dark: #2c2c2c;
+      --text-muted: #5a5a5a;
+      --accent: #b8860b;
+      --accent-hover: #daa520;
+      --white: #ffffff;
+      --shadow: rgba(0, 0, 0, 0.08);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Marck Script', cursive;
+      background-color: #f4f4f4;
+      color: var(--text-dark);
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    /* ===== Шапка ===== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background-color: var(--bg-header);
+      box-shadow: 0 2px 12px var(--shadow);
+      transition: box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+
+    .header.scrolled {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .header__container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0.6rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    /* ===== Логотип ===== */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--text-dark);
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+    }
+
+    .logo:hover {
+      transform: scale(1.03);
+    }
+
+    .logo__icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent-hover), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      font-size: 1.4rem;
+      box-shadow: 0 2px 8px rgba(184, 134, 11, 0.35);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .logo:hover .logo__icon {
+      box-shadow: 0 4px 14px rgba(184, 134, 11, 0.55);
+      transform: rotate(-8deg);
+    }
+
+    .logo__text {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    /* ===== Навигация ===== */
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      flex-wrap: wrap;
+    }
+
+    .nav__link {
+      position: relative;
+      display: inline-block;
+      padding: 0.4rem 0.65rem;
+      font-size: 1.15rem;
+      color: var(--text-dark);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.25s ease;
+    }
+
+    .nav__link::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 0.15rem;
+      width: 0;
+      height: 2px;
+      background-color: var(--accent);
+      transform: translateX(-50%);
+      transition: width 0.3s ease;
+      border-radius: 2px;
+    }
+
+    .nav__link:hover {
+      color: var(--accent);
+    }
+
+    .nav__link:hover::after {
+      width: 80%;
+    }
+
+    .nav__link--active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .nav__link--active::after {
+      width: 80%;
+    }
+
+    /* ===== Правая часть: поиск + профиль ===== */
+    .header__actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.45);
+      color: var(--text-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .icon-btn:active {
+      transform: translateY(0);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      transition: transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .icon-btn:hover svg {
+      transform: scale(1.1);
+    }
+
+    .icon-btn .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background-color: rgba(184, 134, 11, 0.25);
+      transform: scale(0);
+      animation: rippleAnim 0.6s ease-out;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(3);
+        opacity: 0;
+      }
+    }
+
+    /* ==== Поиск ==== */
+    .search-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 0;
+      opacity: 0;
+      padding: 0.5rem 0;
+      border: none;
+      border-bottom: 2px solid var(--accent);
+      background: transparent;
+      font-family: 'Marck Script', cursive;
+      font-size: 1.15rem;
+      color: var(--text-dark);
+      outline: none;
+      transition: width 0.4s ease, opacity 0.3s ease, padding 0.4s ease;
+      pointer-events: none;
+    }
+
+    .search-input.open {
+      width: 180px;
+      opacity: 1;
+      padding: 0.5rem 0.4rem;
+      pointer-events: auto;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ===== Бургер-меню ===== */
+    .burger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 42px;
+      height: 42px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0.4rem;
+      border-radius: 50%;
+      transition: background-color 0.3s ease;
+    }
+
+    .burger:hover {
+      background-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .burger span {
+      display: block;
+      width: 100%;
+      height: 2.5px;
+      background-color: var(--text-dark);
+      border-radius: 2px;
+      transition: transform 0.35s ease, opacity 0.35s ease, background-color 0.3s ease;
+      transform-origin: center;
+    }
+
+    .burger.active span:nth-child(1) {
+      transform: translateY(7.5px) rotate(45deg);
+    }
+
+    .burger.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .burger.active span:nth-child(3) {
+      transform: translateY(-7.5px) rotate(-45deg);
+    }
+
+    /* ===== Подзаголовок под шапкой ===== */
+    .tagline {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.4rem 1.5rem 0.6rem;
+      display: flex;
+      align-items: baseline;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .tagline__title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      white-space: nowrap;
+      position: relative;
+      padding-left: 0.9rem;
+    }
+
+    .tagline__title::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.15em;
+      bottom: 0.15em;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(to bottom, var(--accent-hover), var(--accent));
+    }
+
+    .tagline__text {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 720px;
+      line-height: 1.5;
+    }
+
+    /* ===== ПОЛНОЭКРАННЫЙ СЛАЙДЕР ===== */
+    .slider {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 150px);
+      min-height: 420px;
+      max-height: 900px;
+      overflow: hidden;
+      background-color: #c9c9c9;
+      margin-top: 0.6rem;
+    }
+
+    .slider__track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      will-change: transform;
+    }
+
+    .slide {
+      position: relative;
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .slide__image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(1.05);
+      transition: transform 7s ease-out;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .slide.is-active .slide__image {
+      transform: scale(1.12);
+    }
+
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.55) 0%,
+        rgba(0, 0, 0, 0.15) 45%,
+        rgba(0, 0, 0, 0.05) 100%
+      );
+      pointer-events: none;
+    }
+
+    .slide__title {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) translateY(20px);
+      z-index: 2;
+      font-size: clamp(2.2rem, 6vw, 5rem);
+      font-weight: 700;
+      color: var(--white);
+      text-align: center;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+      padding: 0 1rem;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .slide.is-active .slide__title {
+      opacity: 1;
+      transform: translate(-50%, -50%) translateY(0);
+    }
+
+    /* ===== Стрелки слайдера ===== */
+    .slider__arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      width: 56px;
+      height: 56px;
+      border: none;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.75);
+      color: var(--text-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .slider__arrow:hover {
+      background-color: var(--white);
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3);
+    }
+
+    .slider__arrow:active {
+      transform: translateY(-50%) scale(0.98);
+    }
+
+    .slider__arrow svg {
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+    }
+
+    .slider__arrow--prev {
+      left: 1.2rem;
+    }
+
+    .slider__arrow--next {
+      right: 1.2rem;
+    }
+
+    /* ===== Точки-индикаторы ===== */
+    .slider__dots {
+      position: absolute;
+      left: 50%;
+      bottom: 1.4rem;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .slider__dot {
+      width: 11px;
+      height: 11px;
+      border: none;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+
+    .slider__dot:hover {
+      background-color: rgba(255, 255, 255, 0.85);
+      transform: scale(1.2);
+    }
+
+    .slider__dot.active {
+      background-color: var(--white);
+      transform: scale(1.25);
+    }
+
+    /* ===== БЛОК «О НАС» ===== */
+    .about {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 2.6rem 1.5rem 3rem;
+    }
+
+    .about__title {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-align: left;
+      margin-bottom: 1.4rem;
+      position: relative;
+      padding-left: 1rem;
+    }
+
+    .about__title::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.15em;
+      bottom: 0.15em;
+      width: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to bottom, var(--accent-hover), var(--accent));
+    }
+
+    .about__card {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+      aspect-ratio: 16 / 7;
+      min-height: 280px;
+    }
+
+    .about__image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.8s ease;
+      user-select: none;
+    }
+
+    .about__card:hover .about__image {
+      transform: scale(1.06);
+    }
+
+    .about__card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.15) 0%,
+        rgba(0, 0, 0, 0.35) 100%
+      );
+      pointer-events: none;
+    }
+
+    .about__button {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 1rem 2.2rem;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+      color: var(--white);
+      font-family: 'Marck Script', cursive;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(184, 134, 11, 0.45);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+      white-space: nowrap;
+      animation: pulseBtn 2.6s ease-in-out infinite;
+    }
+
+    .about__button:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 12px 32px rgba(184, 134, 11, 0.6);
+    }
+
+    .about__button:active {
+      transform: translate(-50%, -50%) scale(0.98);
+    }
+
+    .about__button svg {
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% {
+        box-shadow: 0 8px 24px rgba(184, 134, 11, 0.45);
+      }
+      50% {
+        box-shadow: 0 8px 28px rgba(184, 134, 11, 0.75);
+      }
+    }
+
+    .about__text {
+      margin-top: 1.6rem;
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+
+    /* ===== БЛОК «СОБЫТИЯ» ===== */
+    .events {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    /* Шапка блока: заголовок + ссылка «Посмотреть всё» рядом */
+    .events__header {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.4rem;
+    }
+
+    .events__title {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      position: relative;
+      padding-left: 1rem;
+    }
+
+    .events__title::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.15em;
+      bottom: 0.15em;
+      width: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to bottom, var(--accent-hover), var(--accent));
+    }
+
+    /* Ссылка «Посмотреть всё» — рядом с заголовком */
+    .events__more {
+      font-size: 1.2rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      position: relative;
+      padding-bottom: 2px;
+      transition: color 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .events__more::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+
+    .events__more:hover {
+      color: var(--accent-hover);
+      transform: translateX(3px);
+    }
+
+    .events__more:hover::after {
+      transform: scaleX(1);
+    }
+
+    .events__more svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.25s ease;
+    }
+
+    .events__more:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* Карточка события */
+    .event-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      max-width: 720px;
+    }
+
+    /* Картинка с наложенным текстом */
+    .event-card__media {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+      aspect-ratio: 16 / 9;
+      min-height: 240px;
+    }
+
+    .event-card__image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.8s ease;
+      user-select: none;
+    }
+
+    .event-card__media:hover .event-card__image {
+      transform: scale(1.06);
+    }
+
+    .event-card__media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.7) 0%,
+        rgba(0, 0, 0, 0.25) 50%,
+        rgba(0, 0, 0, 0.05) 100%
+      );
+      pointer-events: none;
+    }
+
+    .event-card__overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      padding: 1.4rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .event-card__name {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--white);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+      line-height: 1.25;
+    }
+
+    .event-card__body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .event-card__desc {
+      font-size: 1.25rem;
+      color: var(--text-dark);
+      line-height: 1.5;
+    }
+
+    /* ===== Адаптивность ===== */
+    @media (max-width: 1200px) {
+      .nav__link {
+        font-size: 1rem;
+        padding: 0.35rem 0.45rem;
+      }
+      .logo__text {
+        font-size: 1.6rem;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .nav {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: min(320px, 80vw);
+        height: 100vh;
+        background-color: var(--white);
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        padding: 5.5rem 2rem 2rem;
+        gap: 0.4rem;
+        box-shadow: -4px 0 24px rgba(0, 0, 0, 0.12);
+        transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        z-index: 1001;
+        overflow-y: auto;
+      }
+
+      .nav.open {
+        right: 0;
+      }
+
+      .nav__link {
+        font-size: 1.4rem;
+        padding: 0.5rem 0.2rem;
+        width: 100%;
+      }
+
+      .nav__link::after {
+        left: 0;
+        transform: none;
+      }
+
+      .nav__link:hover::after {
+        width: 50%;
+      }
+
+      .nav__link--active::after {
+        width: 50%;
+      }
+
+      .burger {
+        display: flex;
+        z-index: 1002;
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.35s ease, visibility 0.35s ease;
+        z-index: 1000;
+      }
+
+      .overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .search-input.open {
+        width: 140px;
+      }
+
+      .tagline {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding-top: 1rem;
+      }
+
+      .tagline__title {
+        font-size: 1.5rem;
+      }
+
+      .slider {
+        height: calc(100vh - 190px);
+      }
+
+      .about__title,
+      .events__title {
+        font-size: 2rem;
+      }
+
+      .about__card {
+        aspect-ratio: 16 / 9;
+      }
+
+      .about__button {
+        font-size: 1.2rem;
+        padding: 0.85rem 1.8rem;
+      }
+
+      .event-card {
+        max-width: 100%;
+      }
+
+      .event-card__name {
+        font-size: 1.4rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header__container {
+        padding: 0.5rem 0.9rem;
+      }
+
+      .logo__text {
+        font-size: 1.4rem;
+      }
+
+      .logo__icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1.2rem;
+      }
+
+      .header__actions {
+        gap: 0.4rem;
+      }
+
+      .icon-btn,
+      .burger {
+        width: 36px;
+        height: 36px;
+      }
+
+      .icon-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .search-input.open {
+        width: 110px;
+        font-size: 1rem;
+      }
+
+      .tagline {
+        padding: 0.9rem 0.9rem 0.4rem;
+      }
+
+      .tagline__title {
+        font-size: 1.3rem;
+      }
+
+      .tagline__text {
+        font-size: 1rem;
+      }
+
+      .slider {
+        height: calc(100vh - 210px);
+        min-height: 340px;
+      }
+
+      .slider__arrow {
+        width: 42px;
+        height: 42px;
+      }
+
+      .slider__arrow svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .slider__arrow--prev {
+        left: 0.5rem;
+      }
+
+      .slider__arrow--next {
+        right: 0.5rem;
+      }
+
+      .slider__dots {
+        bottom: 0.9rem;
+        gap: 0.45rem;
+      }
+
+      .slider__dot {
+        width: 9px;
+        height: 9px;
+      }
+
+      .about {
+        padding: 1.6rem 0.9rem 2rem;
+      }
+
+      .about__title,
+      .events__title {
+        font-size: 1.6rem;
+        margin-bottom: 0;
+      }
+
+      .about__card {
+        aspect-ratio: 4 / 3;
+        min-height: 220px;
+        border-radius: 14px;
+      }
+
+      .about__button {
+        font-size: 1rem;
+        padding: 0.7rem 1.3rem;
+        gap: 0.4rem;
+      }
+
+      .about__button svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .about__text {
+        font-size: 1.05rem;
+        margin-top: 1.1rem;
+      }
+
+      .events {
+        padding: 0 0.9rem 2rem;
+      }
+
+      .events__header {
+        margin-bottom: 1rem;
+        gap: 0.7rem;
+      }
+
+      .events__more {
+        font-size: 1.05rem;
+      }
+
+      .event-card__media {
+        aspect-ratio: 4 / 3;
+        min-height: 200px;
+        border-radius: 14px;
+      }
+
+      .event-card__overlay {
+        padding: 1rem 1.1rem;
+      }
+
+      .event-card__name {
+        font-size: 1.2rem;
+      }
+
+      .event-card__desc {
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== ШАПКА ===== -->
+  <header class="header" id="header">
+    <div class="header__container">
+
+      <a href="#" class="logo" aria-label="АртОчаг — на главную">
+        <span class="logo__icon" aria-hidden="true">✦</span>
+        <span class="logo__text">АртОчаг</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="Основная навигация">
+        <a href="#" class="nav__link nav__link--active">Главная</a>
+        <a href="#about" class="nav__link">О нас</a>
+        <a href="#" class="nav__link">Контакты</a>
+        <a href="#" class="nav__link">Услуги</a>
+        <a href="#" class="nav__link">Партнёры</a>
+        <a href="#" class="nav__link">Блог</a>
+        <a href="#events" class="nav__link">События</a>
+      </nav>
+
+      <div class="header__actions">
+
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="search-input"
+            id="searchInput"
+            placeholder="Найти..."
+            aria-label="Поиск по сайту"
+          >
+          <button class="icon-btn" id="searchBtn" type="button" aria-label="Открыть поиск" title="Поиск">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </div>
+
+        <button class="icon-btn" id="profileBtn" type="button" aria-label="Профиль пользователя" title="Профиль">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+
+        <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== ПОДЗАГОЛОВОК ПОД ШАПКОЙ ===== -->
+  <section class="tagline" aria-label="Описание платформы">
+    <h1 class="tagline__title">Цифровая арт-платформа</h1>
+    <p class="tagline__text">
+      Объединяем художников, галереи и образовательные учреждения,
+      предоставляя инструменты для популяризации и монетизации творчества.
+    </p>
+  </section>
+
+  <!-- ===== ПОЛНОЭКРАННЫЙ СЛАЙДЕР ===== -->
+  <section class="slider" id="slider" aria-roledescription="carousel" aria-label="Галерея работ">
+
+    <div class="slider__track" id="sliderTrack">
+
+      <div class="slide is-active">
+        <img
+          class="slide__image"
+          src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1920&q=80"
+          alt="Цифровая арт-платформа — абстрактная живопись"
+        >
+        <h2 class="slide__title">Цифровая арт-платформа</h2>
+      </div>
+
+      <div class="slide">
+        <img
+          class="slide__image"
+          src="https://images.unsplash.com/photo-1547891654-e66ed7ebb968?auto=format&fit=crop&w=1920&q=80"
+          alt="Современное искусство — галерея"
+        >
+        <h2 class="slide__title">Творчество без границ</h2>
+      </div>
+
+      <div class="slide">
+        <img
+          class="slide__image"
+          src="https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1920&q=80"
+          alt="Художник за работой"
+        >
+        <h2 class="slide__title">Искусство объединяет</h2>
+      </div>
+
+    </div>
+
+    <button class="slider__arrow slider__arrow--prev" id="prevBtn" type="button" aria-label="Предыдущий слайд">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <button class="slider__arrow slider__arrow--next" id="nextBtn" type="button" aria-label="Следующий слайд">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <div class="slider__dots" id="sliderDots" role="tablist" aria-label="Навигация по слайдам"></div>
+
+  </section>
+
+  <!-- ===== БЛОК «О НАС» ===== -->
+  <section class="about" id="about" aria-label="О нас">
+    <h2 class="about__title">О нас</h2>
+
+    <div class="about__card">
+      <img
+        class="about__image"
+        src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1920&q=80"
+        alt="Творческая мастерская — место для встреч художников"
+      >
+
+      <button class="about__button" id="bookBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        Забронировать время и место
+      </button>
+    </div>
+
+    <p class="about__text">
+      Через платформу находят художников под проекты, публикуют вакансии,
+      конкурсы и предложения о сотрудничестве.
+    </p>
+  </section>
+
+  <!-- ===== БЛОК «СОБЫТИЯ» ===== -->
+  <section class="events" id="events" aria-label="События">
+
+    <!-- Заголовок + ссылка «Посмотреть всё» рядом -->
+    <div class="events__header">
+      <h2 class="events__title">События</h2>
+      <a href="#" class="events__more">
+        Посмотреть всё
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </a>
+    </div>
+
+    <!-- Карточка события -->
+    <article class="event-card">
+
+      <!-- Картинка с наложенным текстом -->
+      <div class="event-card__media">
+        <img
+          class="event-card__image"
+          src="https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1920&q=80"
+          alt="АРТ пространства в исторической среде"
+        >
+
+        <div class="event-card__overlay">
+          <h3 class="event-card__name">
+            АРТ пространства в исторической среде
+          </h3>
+        </div>
+      </div>
+
+      <!-- Описание под картинкой -->
+      <div class="event-card__body">
+        <p class="event-card__desc">
+          «Авточаг» в Екатеринбурге. Здесь проходят выставки, мастер-классы,
+          лекции, а также можно арендовать площадку для своих мероприятий.
+        </p>
+      </div>
+
+    </article>
+  </section>
+
+  <!-- Затемнение под мобильное меню -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ===== JavaScript ===== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const header = document.getElementById('header');
+      const nav = document.getElementById('nav');
+      const burger = document.getElementById('burger');
+      const overlay = document.getElementById('overlay');
+      const searchBtn = document.getElementById('searchBtn');
+      const searchInput = document.getElementById('searchInput');
+      const profileBtn = document.getElementById('profileBtn');
+
+      /* ---------- 1. Тень шапки при прокрутке ---------- */
+      window.addEventListener('scroll', () => {
+        header.classList.toggle('scrolled', window.scrollY > 10);
+      }, { passive: true });
+
+      /* ---------- 2. Мобильное меню ---------- */
+      function toggleMenu(open) {
+        const isOpen = open !== undefined ? open : !nav.classList.contains('open');
+        nav.classList.toggle('open', isOpen);
+        burger.classList.toggle('active', isOpen);
+        overlay.classList.toggle('active', isOpen);
+        burger.setAttribute('aria-expanded', String(isOpen));
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+      }
+
+      burger.addEventListener('click', () => toggleMenu());
+      overlay.addEventListener('click', () => toggleMenu(false));
+
+      nav.querySelectorAll('.nav__link').forEach(link => {
+        link.addEventListener('click', () => {
+          if (nav.classList.contains('open')) toggleMenu(false);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (nav.classList.contains('open')) toggleMenu(false);
+          if (searchInput.classList.contains('open')) closeSearch();
+        }
+      });
+
+      /* ---------- 3. Поиск ---------- */
+      function openSearch() {
+        searchInput.classList.add('open');
+        searchInput.focus();
+        searchBtn.setAttribute('aria-label', 'Закрыть поиск');
+      }
+
+      function closeSearch() {
+        searchInput.classList.remove('open');
+        searchBtn.setAttribute('aria-label', 'Открыть поиск');
+      }
+
+      searchBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (searchInput.classList.contains('open')) {
+          closeSearch();
+        } else {
+          openSearch();
+        }
+        createRipple(e.currentTarget, e);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (
+          searchInput.classList.contains('open') &&
+          !e.target.closest('.search-wrapper')
+        ) {
+          closeSearch();
+        }
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && searchInput.value.trim() !== '') {
+          console.log('Поиск:', searchInput.value.trim());
+        }
+      });
+
+      /* ---------- 4. Профиль ---------- */
+      profileBtn.addEventListener('click', (e) => {
+        createRipple(e.currentTarget, e);
+        console.log('Клик по профилю');
+      });
+
+      /* ---------- 5. Ripple-анимация ---------- */
+      function createRipple(button, event) {
+        const ripple = document.createElement('span');
+        ripple.classList.add('ripple');
+
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = size + 'px';
+
+        const x = (event.clientX || rect.left + rect.width / 2) - rect.left - size / 2;
+        const y = (event.clientY || rect.top + rect.height / 2) - rect.top - size / 2;
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+
+        button.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+      }
+
+      /* ---------- 6. Активная ссылка навигации ---------- */
+      nav.querySelectorAll('.nav__link').forEach(link => {
+        link.addEventListener('click', (e) => {
+          const href = link.getAttribute('href');
+          if (href && href.startsWith('#')) return;
+          e.preventDefault();
+          nav.querySelectorAll('.nav__link').forEach(l => l.classList.remove('nav__link--active'));
+          link.classList.add('nav__link--active');
+        });
+      });
+
+      /* ---------- 7. Закрытие меню при ресайзе ---------- */
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (window.innerWidth > 1024 && nav.classList.contains('open')) {
+            toggleMenu(false);
+          }
+        }, 200);
+      });
+
+      /* =====================================================
+         СЛАЙДЕР
+         ===================================================== */
+      const track = document.getElementById('sliderTrack');
+      const slides = Array.from(track.querySelectorAll('.slide'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const dotsContainer = document.getElementById('sliderDots');
+      const slider = document.getElementById('slider');
+
+      let currentIndex = 0;
+      let autoplayTimer = null;
+      const AUTOPLAY_DELAY = 6000;
+
+      slides.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'slider__dot' + (i === 0 ? ' active' : '');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Слайд ${i + 1}`);
+        dot.addEventListener('click', () => {
+          goToSlide(i);
+          restartAutoplay();
+        });
+        dotsContainer.appendChild(dot);
+      });
+      const dots = Array.from(dotsContainer.querySelectorAll('.slider__dot'));
+
+      function goToSlide(index) {
+        currentIndex = (index + slides.length) % slides.length;
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('is-active', i === currentIndex);
+        });
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === currentIndex);
+        });
+      }
+
+      prevBtn.addEventListener('click', () => {
+        goToSlide(currentIndex - 1);
+        restartAutoplay();
+      });
+
+      nextBtn.addEventListener('click', () => {
+        goToSlide(currentIndex + 1);
+        restartAutoplay();
+      });
+
+      function startAutoplay() {
+        autoplayTimer = setInterval(() => {
+          goToSlide(currentIndex + 1);
+        }, AUTOPLAY_DELAY);
+      }
+
+      function stopAutoplay() {
+        if (autoplayTimer) {
+          clearInterval(autoplayTimer);
+          autoplayTimer = null;
+        }
+      }
+
+      function restartAutoplay() {
+        stopAutoplay();
+        startAutoplay();
+      }
+
+      slider.addEventListener('mouseenter', stopAutoplay);
+      slider.addEventListener('mouseleave', startAutoplay);
+      slider.addEventListener('focusin', stopAutoplay);
+      slider.addEventListener('focusout', startAutoplay);
+
+      /* --- Свайпы --- */
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let isSwiping = false;
+
+      slider.addEventListener('touchstart', (e) => {
+        const t = e.changedTouches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        isSwiping = false;
+        stopAutoplay();
+      }, { passive: true });
+
+      slider.addEventListener('touchmove', (e) => {
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+          isSwiping = true;
+        }
+      }, { passive: true });
+
+      slider.addEventListener('touchend', (e) => {
+        if (!isSwiping) {
+          startAutoplay();
+          return;
+        }
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const threshold = 50;
+
+        if (dx < -threshold) {
+          goToSlide(currentIndex + 1);
+        } else if (dx > threshold) {
+          goToSlide(currentIndex - 1);
+        }
+        startAutoplay();
+      }, { passive: true });
+
+      /* --- Клавиатура --- */
+      document.addEventListener('keydown', (e) => {
+        if (nav.classList.contains('open') || searchInput.classList.contains('open')) return;
+        if (e.key === 'ArrowLeft') {
+          goToSlide(currentIndex - 1);
+          restartAutoplay();
+        } else if (e.key === 'ArrowRight') {
+          goToSlide(currentIndex + 1);
+          restartAutoplay();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopAutoplay();
+        } else {
+          startAutoplay();
+        }
+      });
+
+      goToSlide(0);
+      startAutoplay();
+
+      /* =====================================================
+         КНОПКА «ЗАБРОНИРОВАТЬ ВРЕМЯ И МЕСТО»
+         ===================================================== */
+      const bookBtn = document.getElementById('bookBtn');
+      bookBtn.addEventListener('click', () => {
+        console.log('Открыть форму бронирования');
+      });
+
+    })();
+  </script>
+</body>
+</html>
